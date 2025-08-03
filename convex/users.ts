@@ -2,17 +2,6 @@ import { v } from 'convex/values';
 import { internalMutation, mutation, query, QueryCtx } from './_generated/server';
 import { Id } from './_generated/dataModel';
 
-
-export const getAllUser = query({
-    args: {
-        
-    },
-    handler: async (ctx, args) => {
-        const users = await ctx.db
-        .query('users').collect();
-        return users;
-    }
-})
 export const getUserByClerkId = query({
   args: {
     clerkId: v.optional(v.string()),
@@ -58,7 +47,7 @@ export const getUserById = query({
 export const createUser = internalMutation({
   args: {
     clerkId: v.string(),
-    email: v.optional(v.string()),
+    email: v.string(),
     first_name: v.optional(v.string()),
     last_name: v.optional(v.string()),
     imageUrl: v.optional(v.string()),
