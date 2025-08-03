@@ -11,12 +11,14 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useOAuth } from '@clerk/clerk-expo';
 import { useQuery } from 'convex/react';
 import { api } from '@/convex/_generated/api';
+import { useRouter } from 'expo-router';
 
 const { width, height } = Dimensions.get('window');
 
 export default function SigninPage() {
   const { startOAuthFlow: googleAuth } = useOAuth({ strategy: 'oauth_google' });
-  
+  const router = useRouter();
+
   const handleGoogleLogin = async () => {
     try {
       const { createdSessionId, setActive } = await googleAuth();
@@ -27,6 +29,10 @@ export default function SigninPage() {
     } catch (err) {
       console.error('OAuth error', err);
     }
+  };
+
+  const handleGuestMode = () => {
+    router.replace('/(auth)/(tabs)/feed');
   };
 
   return (
@@ -71,7 +77,11 @@ export default function SigninPage() {
             <View style={styles.dividerLine} />
           </View>
 
-          <TouchableOpacity style={styles.guestButton} activeOpacity={0.8}>
+          <TouchableOpacity
+            style={styles.guestButton}
+            activeOpacity={0.8}
+            onPress={handleGuestMode}
+          >
             <Text style={styles.guestButtonText}>Continue as Guest</Text>
             <Text style={styles.guestButtonSubtitle}>
               Browse without an account

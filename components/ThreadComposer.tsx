@@ -25,18 +25,30 @@ type ThreadComposerProps = {
   threadId?: Id<'messages'>;
 };
 
-const ThreadComposer: React.FC<ThreadComposerProps> = ({ isPreview, isReply, threadId }) => {
+const ThreadComposer: React.FC<ThreadComposerProps> = ({
+  isPreview,
+  isReply,
+  threadId,
+}) => {
   const router = useRouter();
   const [threadContent, setThreadContent] = useState('');
   const { userProfile } = useUserProfile();
   const inputAccessoryViewID = 'uniqueID';
   const addThread = useMutation(api.messages.addThread);
-  const [mediaFiles, setMediaFiles] = useState<ImagePicker.ImagePickerAsset[]>([]);
+  const [mediaFiles, setMediaFiles] = useState<ImagePicker.ImagePickerAsset[]>(
+    []
+  );
   const generateUploadUrl = useMutation(api.messages.generateUploadUrl);
 
   const handleSubmit = async () => {
-    const mediaStorageIds = await Promise.all(mediaFiles.map((file) => uploadMediaFile(file)));
-    addThread({ threadId, content: threadContent, mediaFiles: mediaStorageIds });
+    const mediaStorageIds = await Promise.all(
+      mediaFiles.map(file => uploadMediaFile(file))
+    );
+    addThread({
+      threadId,
+      content: threadContent,
+      mediaFiles: mediaStorageIds,
+    });
     setThreadContent('');
     setMediaFiles([]);
     router.dismiss();
@@ -124,7 +136,8 @@ const ThreadComposer: React.FC<ThreadComposerProps> = ({ isPreview, isReply, thr
           height: 100,
           pointerEvents: 'box-only',
         }
-      }>
+      }
+    >
       <Stack.Screen
         options={{
           headerLeft: () => (
@@ -135,7 +148,10 @@ const ThreadComposer: React.FC<ThreadComposerProps> = ({ isPreview, isReply, thr
         }}
       />
       <View style={styles.topRow}>
-        <Image source={{ uri: userProfile?.imageUrl as string }} style={styles.avatar} />
+        <Image
+          source={{ uri: userProfile?.imageUrl as string }}
+          style={styles.avatar}
+        />
         <View style={styles.centerContainer}>
           <Text style={styles.name}>
             {userProfile?.first_name} {userProfile?.last_name}
@@ -156,7 +172,8 @@ const ThreadComposer: React.FC<ThreadComposerProps> = ({ isPreview, isReply, thr
                   <Image source={{ uri: file.uri }} style={styles.mediaImage} />
                   <TouchableOpacity
                     style={styles.deleteIconContainer}
-                    onPress={() => removeImage(index)}>
+                    onPress={() => removeImage(index)}
+                  >
                     <Ionicons name="close" size={16} color="white" />
                   </TouchableOpacity>
                 </View>
@@ -164,10 +181,16 @@ const ThreadComposer: React.FC<ThreadComposerProps> = ({ isPreview, isReply, thr
             </ScrollView>
           )}
           <View style={styles.iconRow}>
-            <TouchableOpacity style={styles.iconButton} onPress={() => selectImage('library')}>
+            <TouchableOpacity
+              style={styles.iconButton}
+              onPress={() => selectImage('library')}
+            >
               <Ionicons name="images-outline" size={24} color={Colors.border} />
             </TouchableOpacity>
-            <TouchableOpacity style={styles.iconButton} onPress={() => selectImage('camera')}>
+            <TouchableOpacity
+              style={styles.iconButton}
+              onPress={() => selectImage('camera')}
+            >
               <Ionicons name="camera-outline" size={24} color={Colors.border} />
             </TouchableOpacity>
             <TouchableOpacity style={styles.iconButton}>
@@ -180,14 +203,19 @@ const ThreadComposer: React.FC<ThreadComposerProps> = ({ isPreview, isReply, thr
               <FontAwesome6 name="hashtag" size={24} color={Colors.border} />
             </TouchableOpacity>
             <TouchableOpacity style={styles.iconButton}>
-              <Ionicons name="stats-chart-outline" size={24} color={Colors.border} />
+              <Ionicons
+                name="stats-chart-outline"
+                size={24}
+                color={Colors.border}
+              />
             </TouchableOpacity>
           </View>
         </View>
 
         <TouchableOpacity
           onPress={removeThread}
-          style={[styles.cancelButton, { opacity: isPreview ? 0 : 1 }]}>
+          style={[styles.cancelButton, { opacity: isPreview ? 0 : 1 }]}
+        >
           <Ionicons name="close" size={24} color={Colors.border} />
         </TouchableOpacity>
       </View>

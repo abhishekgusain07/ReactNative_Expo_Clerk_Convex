@@ -16,8 +16,11 @@ const Comments = ({ threadId }: CommentsProps) => {
 
   return (
     <View>
-      {comments?.map((comment) => (
-        <Thread key={comment._id} thread={comment as Doc<'messages'> & { creator: Doc<'users'> }} />
+      {comments?.map(comment => (
+        <Thread
+          key={comment._id}
+          thread={comment as Doc<'messages'> & { creator: Doc<'users'> }}
+        />
       ))}
     </View>
   );

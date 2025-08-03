@@ -1,4 +1,10 @@
-import { View, StyleSheet, Text, TouchableOpacity, FlatList } from 'react-native';
+import {
+  View,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  FlatList,
+} from 'react-native';
 import { UserProfile } from '@/components/UserProfile';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -19,7 +25,10 @@ type ProfileProps = {
   showBackButton?: boolean;
 };
 
-export default function Profile({ userId, showBackButton = false }: ProfileProps) {
+export default function Profile({
+  userId,
+  showBackButton = false,
+}: ProfileProps) {
   const { top } = useSafeAreaInsets();
   const [activeTab, setActiveTab] = useState('Threads');
   const { userProfile } = useUserProfile();
@@ -43,21 +52,33 @@ export default function Profile({ userId, showBackButton = false }: ProfileProps
         renderItem={({ item }) => (
           <Link href={`/feed/${item._id}`} asChild>
             <TouchableOpacity>
-              <Thread thread={item as Doc<'messages'> & { creator: Doc<'users'> }} />
+              <Thread
+                thread={item as Doc<'messages'> & { creator: Doc<'users'> }}
+              />
             </TouchableOpacity>
           </Link>
         )}
         ListEmptyComponent={
-          <Text style={styles.tabContentText}>You haven't posted anything yet.</Text>
+          <Text style={styles.tabContentText}>
+            You haven't posted anything yet.
+          </Text>
         }
         ItemSeparatorComponent={() => (
-          <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: Colors.border }} />
+          <View
+            style={{
+              height: StyleSheet.hairlineWidth,
+              backgroundColor: Colors.border,
+            }}
+          />
         )}
         ListHeaderComponent={
           <>
             <View style={styles.header}>
               {showBackButton ? (
-                <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
+                <TouchableOpacity
+                  style={styles.backButton}
+                  onPress={() => router.back()}
+                >
                   <Ionicons name="chevron-back" size={24} color="#000" />
                   <Text style={styles.backText}>Back</Text>
                 </TouchableOpacity>
@@ -71,7 +92,11 @@ export default function Profile({ userId, showBackButton = false }: ProfileProps
                 </TouchableOpacity>
               </View>
             </View>
-            {userId ? <UserProfile userId={userId} /> : <UserProfile userId={userProfile?._id} />}
+            {userId ? (
+              <UserProfile userId={userId} />
+            ) : (
+              <UserProfile userId={userProfile?._id} />
+            )}
 
             <Tabs onTabChange={handleTabChange} />
           </>

@@ -20,7 +20,9 @@ Notifications.setNotificationHandler({
 });
 
 export const usePush = () => {
-  const notificationListener = useRef<Notifications.EventSubscription | null>(null);
+  const notificationListener = useRef<Notifications.EventSubscription | null>(
+    null
+  );
   const responseListener = useRef<Notifications.EventSubscription | null>(null);
   const router = useRouter();
   const updateUser = useMutation(api.users.updateUser);
@@ -29,31 +31,38 @@ export const usePush = () => {
   useEffect(() => {
     if (!Device.isDevice) return;
     registerForPushNotificationsAsync()
-      .then((token) => {
+      .then(token => {
         if (token && userProfile?._id) {
-          updateUser({ pushToken: token, _id: userProfile?._id as Id<'users'> });
+          updateUser({
+            pushToken: token,
+            _id: userProfile?._id as Id<'users'>,
+          });
         }
       })
       .catch((error: any) => console.log('error', error));
 
     // Recieved notification
-    notificationListener.current = Notifications.addNotificationReceivedListener((notification) => {
-      console.log('recieved notification', notification);
-    });
+    notificationListener.current =
+      Notifications.addNotificationReceivedListener(notification => {
+        console.log('recieved notification', notification);
+      });
 
     // Tapped on notification
-    responseListener.current = Notifications.addNotificationResponseReceivedListener((response) => {
-      const threadId = response.notification.request.content.data.threadId;
-      console.log(
-        '🚀 ~ responseListener.current=Notifications.addNotificationResponseReceivedListener ~ threadId:',
-        threadId
-      );
-      router.push(`/feed/${threadId}` as any);
-    });
+    responseListener.current =
+      Notifications.addNotificationResponseReceivedListener(response => {
+        const threadId = response.notification.request.content.data.threadId;
+        console.log(
+          '🚀 ~ responseListener.current=Notifications.addNotificationResponseReceivedListener ~ threadId:',
+          threadId
+        );
+        router.push(`/feed/${threadId}` as any);
+      });
 
     return () => {
       notificationListener.current &&
-        Notifications.removeNotificationSubscription(notificationListener.current);
+        Notifications.removeNotificationSubscription(
+          notificationListener.current
+        );
       responseListener.current &&
         Notifications.removeNotificationSubscription(responseListener.current);
     };
@@ -75,18 +84,22 @@ export const usePush = () => {
     }
 
     if (Device.isDevice) {
-      const { status: existingStatus } = await Notifications.getPermissionsAsync();
+      const { status: existingStatus } =
+        await Notifications.getPermissionsAsync();
       let finalStatus = existingStatus;
       if (existingStatus !== 'granted') {
         const { status } = await Notifications.requestPermissionsAsync();
         finalStatus = status;
       }
       if (finalStatus !== 'granted') {
-        handleRegistrationError('Permission not granted to get push token for push notification!');
+        handleRegistrationError(
+          'Permission not granted to get push token for push notification!'
+        );
         return;
       }
       const projectId =
-        Constants?.expoConfig?.extra?.eas?.projectId ?? Constants?.easConfig?.projectId;
+        Constants?.expoConfig?.extra?.eas?.projectId ??
+        Constants?.easConfig?.projectId;
       if (!projectId) {
         handleRegistrationError('Project ID not found');
       }
@@ -102,7 +115,9 @@ export const usePush = () => {
         handleRegistrationError(`${e}`);
       }
     } else {
-      handleRegistrationError('Must use physical device for push notifications');
+      handleRegistrationError(
+        'Must use physical device for push notifications'
+      );
     }
   }
 };

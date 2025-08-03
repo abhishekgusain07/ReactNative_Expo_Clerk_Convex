@@ -24,13 +24,18 @@ const Layout = () => {
       screenOptions={{
         tabBarShowLabel: false,
         tabBarActiveTintColor: '#000',
-      }}>
+      }}
+    >
       <Tabs.Screen
         name="feed"
         options={{
           title: 'Home',
           tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons name={focused ? 'home' : 'home-outline'} size={size} color={color} />
+            <Ionicons
+              name={focused ? 'home' : 'home-outline'}
+              size={size}
+              color={color}
+            />
           ),
           headerRight: () => (
             <TouchableOpacity onPress={() => signOut()}>
@@ -45,7 +50,11 @@ const Layout = () => {
         options={{
           title: 'Search',
           tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons name={focused ? 'search' : 'search-outline'} size={size} color={color} />
+            <Ionicons
+              name={focused ? 'search' : 'search-outline'}
+              size={size}
+              color={color}
+            />
           ),
           headerShown: false,
         }}
@@ -54,10 +63,12 @@ const Layout = () => {
         name="create"
         options={{
           title: 'Create',
-          tabBarIcon: ({ color, size }) => <CreateTabIcon color={color} size={size} />,
+          tabBarIcon: ({ color, size }) => (
+            <CreateTabIcon color={color} size={size} />
+          ),
         }}
         listeners={{
-          tabPress: (e) => {
+          tabPress: e => {
             e.preventDefault();
             Haptics.selectionAsync();
             router.push('/(modal)/create' as any);
@@ -69,7 +80,11 @@ const Layout = () => {
         options={{
           title: 'Favorites',
           tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons name={focused ? 'heart' : 'heart-outline'} size={size} color={color} />
+            <Ionicons
+              name={focused ? 'heart' : 'heart-outline'}
+              size={size}
+              color={color}
+            />
           ),
         }}
       />
@@ -79,7 +94,11 @@ const Layout = () => {
           title: 'Profile',
           headerShown: false,
           tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons name={focused ? 'person' : 'person-outline'} size={size} color={color} />
+            <Ionicons
+              name={focused ? 'person' : 'person-outline'}
+              size={size}
+              color={color}
+            />
           ),
         }}
       />

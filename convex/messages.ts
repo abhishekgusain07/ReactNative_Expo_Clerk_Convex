@@ -50,25 +50,28 @@ export const addThread = mutation({
 });
 
 export const getThreads = query({
-  args: { paginationOpts: paginationOptsValidator, userId: v.optional(v.id('users')) },
+  args: {
+    paginationOpts: paginationOptsValidator,
+    userId: v.optional(v.id('users')),
+  },
   handler: async (ctx, args) => {
     let threads;
     if (args.userId) {
       threads = await ctx.db
         .query('messages')
-        .filter((q) => q.eq(q.field('userId'), args.userId))
+        .filter(q => q.eq(q.field('userId'), args.userId))
         .order('desc')
         .paginate(args.paginationOpts);
     } else {
       threads = await ctx.db
         .query('messages')
-        .filter((q) => q.eq(q.field('threadId'), undefined))
+        .filter(q => q.eq(q.field('threadId'), undefined))
         .order('desc')
         .paginate(args.paginationOpts);
     }
 
     const threadsWithMedia = await Promise.all(
-      threads.page.map(async (thread) => {
+      threads.page.map(async thread => {
         const creator = await getMessageCreator(ctx, thread.userId);
         const mediaUrls = await getMediaUrls(ctx, thread.mediaFiles);
 
@@ -128,12 +131,12 @@ export const getThreadComments = query({
   handler: async (ctx, args) => {
     const comments = await ctx.db
       .query('messages')
-      .filter((q) => q.eq(q.field('threadId'), args.messageId))
+      .filter(q => q.eq(q.field('threadId'), args.messageId))
       .order('desc')
       .collect();
 
     const commentsWithMedia = await Promise.all(
-      comments.map(async (comment) => {
+      comments.map(async comment => {
         const creator = await getMessageCreator(ctx, comment.userId);
         const mediaUrls = await getMediaUrls(ctx, comment.mediaFiles);
 
@@ -163,19 +166,27 @@ const getMessageCreator = async (ctx: QueryCtx, userId: Id<'users'>) => {
   };
 };
 
-const getMediaUrls = async (ctx: QueryCtx, mediaFiles: string[] | undefined) => {
+const getMediaUrls = async (
+  ctx: QueryCtx,
+  mediaFiles: string[] | undefined
+) => {
   if (!mediaFiles || mediaFiles.length === 0) {
     return [];
   }
 
-  const urlPromises = mediaFiles.map((file) => ctx.storage.getUrl(file as Id<'_storage'>));
+  const urlPromises = mediaFiles.map(file =>
+    ctx.storage.getUrl(file as Id<'_storage'>)
+  );
   const results = await Promise.allSettled(urlPromises);
   return results
-    .filter((result): result is PromiseFulfilledResult<string> => result.status === 'fulfilled')
-    .map((result) => result.value);
+    .filter(
+      (result): result is PromiseFulfilledResult<string> =>
+        result.status === 'fulfilled'
+    )
+    .map(result => result.value);
 };
 
-export const generateUploadUrl = mutation(async (ctx) => {
+export const generateUploadUrl = mutation(async ctx => {
   await getCurrentUserOrThrow(ctx);
 
   return await ctx.storage.generateUploadUrl();

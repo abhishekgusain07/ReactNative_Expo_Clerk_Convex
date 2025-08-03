@@ -29,7 +29,7 @@ export const sendPushNotification = internalAction({
           threadId,
         },
       }),
-    }).then((res) => res.json());
+    }).then(res => res.json());
 
     // optionally return a value
     return res;

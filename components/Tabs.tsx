@@ -16,12 +16,17 @@ const Tabs = ({ onTabChange }: TabsProps) => {
 
   return (
     <View style={styles.container}>
-      {['Threads', 'Replies', 'Reposts'].map((tab) => (
+      {['Threads', 'Replies', 'Reposts'].map(tab => (
         <TouchableOpacity
           key={tab}
           style={[styles.tab, activeTab === tab && styles.activeTab]}
-          onPress={() => handleTabPress(tab)}>
-          <Text style={[styles.tabText, activeTab === tab && styles.activeTabText]}>{tab}</Text>
+          onPress={() => handleTabPress(tab)}
+        >
+          <Text
+            style={[styles.tabText, activeTab === tab && styles.activeTabText]}
+          >
+            {tab}
+          </Text>
         </TouchableOpacity>
       ))}
     </View>

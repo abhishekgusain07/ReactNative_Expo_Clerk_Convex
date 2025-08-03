@@ -1,5 +1,10 @@
 import { v } from 'convex/values';
-import { internalMutation, mutation, query, QueryCtx } from './_generated/server';
+import {
+  internalMutation,
+  mutation,
+  query,
+  QueryCtx,
+} from './_generated/server';
 import { Id } from './_generated/dataModel';
 
 export const getUserByClerkId = query({
@@ -9,7 +14,7 @@ export const getUserByClerkId = query({
   handler: async (ctx, args) => {
     const user = await ctx.db
       .query('users')
-      .filter((q) => q.eq(q.field('clerkId'), args.clerkId))
+      .filter(q => q.eq(q.field('clerkId'), args.clerkId))
       .unique();
 
     if (!user?.imageUrl || user.imageUrl.startsWith('http')) {
@@ -81,7 +86,7 @@ export const updateUser = mutation({
   },
 });
 
-export const generateUploadUrl = mutation(async (ctx) => {
+export const generateUploadUrl = mutation(async ctx => {
   await getCurrentUserOrThrow(ctx);
 
   return await ctx.storage.generateUploadUrl();
@@ -103,11 +108,11 @@ export const searchUsers = query({
   handler: async (ctx, args) => {
     const users = await ctx.db
       .query('users')
-      .withSearchIndex('searchUsers', (q) => q.search('username', args.search))
+      .withSearchIndex('searchUsers', q => q.search('username', args.search))
       .collect();
 
     const usersWithImage = await Promise.all(
-      users.map(async (user) => {
+      users.map(async user => {
         if (!user?.imageUrl || user.imageUrl.startsWith('http')) {
           user.imageUrl;
           return user;
@@ -128,7 +133,7 @@ export const searchUsers = query({
 
 export const current = query({
   args: {},
-  handler: async (ctx) => {
+  handler: async ctx => {
     return await getCurrentUser(ctx);
   },
 });
@@ -141,7 +146,9 @@ export const deleteFromClerk = internalMutation({
     if (user !== null) {
       await ctx.db.delete(user._id);
     } else {
-      console.warn(`Can't delete user, there is none for Clerk user ID: ${clerkUserId}`);
+      console.warn(
+        `Can't delete user, there is none for Clerk user ID: ${clerkUserId}`
+      );
     }
   },
 });
@@ -163,6 +170,6 @@ export async function getCurrentUser(ctx: QueryCtx) {
 async function userByExternalId(ctx: QueryCtx, externalId: string) {
   return await ctx.db
     .query('users')
-    .withIndex('byClerkId', (q) => q.eq('clerkId', externalId))
+    .withIndex('byClerkId', q => q.eq('clerkId', externalId))
     .unique();
 }

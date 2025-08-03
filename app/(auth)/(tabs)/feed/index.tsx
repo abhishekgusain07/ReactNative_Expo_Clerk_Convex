@@ -1,4 +1,10 @@
-import { StyleSheet, TouchableOpacity, View, Image, RefreshControl } from 'react-native';
+import {
+  StyleSheet,
+  TouchableOpacity,
+  View,
+  Image,
+  RefreshControl,
+} from 'react-native';
 import { usePaginatedQuery, useQuery } from 'convex/react';
 import { api } from '@/convex/_generated/api';
 import { Link, useNavigation } from 'expo-router';
@@ -39,12 +45,14 @@ const Page = () => {
       newMarginBottom = -tabBarHeight;
     }
 
-    navigation.getParent()?.setOptions({ tabBarStyle: { marginBottom: newMarginBottom } });
+    navigation
+      .getParent()
+      ?.setOptions({ tabBarStyle: { marginBottom: newMarginBottom } });
   };
 
   // Create an animated scroll handler
   const scrollHandler = useAnimatedScrollHandler({
-    onScroll: (event) => {
+    onScroll: event => {
       if (isFocused) {
         scrollOffset.value = event.contentOffset.y;
         runOnJS(updateTabbar)();
@@ -68,7 +76,9 @@ const Page = () => {
       // Do something when the screen is focused
 
       return () => {
-        navigation.getParent()?.setOptions({ tabBarStyle: { marginBottom: 0 } });
+        navigation
+          .getParent()
+          ?.setOptions({ tabBarStyle: { marginBottom: 0 } });
       };
     }, [])
   );
@@ -82,7 +92,9 @@ const Page = () => {
       renderItem={({ item }) => (
         <Link href={`/feed/${item._id}`} asChild>
           <TouchableOpacity>
-            <Thread thread={item as Doc<'messages'> & { creator: Doc<'users'> }} />
+            <Thread
+              thread={item as Doc<'messages'> & { creator: Doc<'users'> }}
+            />
           </TouchableOpacity>
         </Link>
       )}
@@ -98,10 +110,17 @@ const Page = () => {
         </View>
       }
       ItemSeparatorComponent={() => (
-        <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: Colors.border }} />
+        <View
+          style={{
+            height: StyleSheet.hairlineWidth,
+            backgroundColor: Colors.border,
+          }}
+        />
       )}
       contentContainerStyle={{ paddingVertical: top }}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+      }
     />
   );
 };

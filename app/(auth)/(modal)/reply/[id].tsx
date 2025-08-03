@@ -8,12 +8,16 @@ import { useQuery } from 'convex/react';
 
 const Page = () => {
   const { id } = useLocalSearchParams();
-  const thread = useQuery(api.messages.getThreadById, { messageId: id as Id<'messages'> });
+  const thread = useQuery(api.messages.getThreadById, {
+    messageId: id as Id<'messages'>,
+  });
 
   return (
     <View>
       {thread ? (
-        <Thread thread={thread as Doc<'messages'> & { creator: Doc<'users'> }} />
+        <Thread
+          thread={thread as Doc<'messages'> & { creator: Doc<'users'> }}
+        />
       ) : (
         <ActivityIndicator />
       )}

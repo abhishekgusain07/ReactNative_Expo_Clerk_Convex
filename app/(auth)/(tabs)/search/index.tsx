@@ -8,21 +8,26 @@ import { Colors } from '@/constants/Colors';
 
 export default function SearchScreen() {
   const [search, setSearch] = useState('');
-  const userList = useQuery(api.users.searchUsers, search === '' ? 'skip' : { search });
+  const userList = useQuery(
+    api.users.searchUsers,
+    search === '' ? 'skip' : { search }
+  );
 
   return (
     <View style={styles.container}>
       <Stack.Screen
         options={{
           title: 'Search',
-          headerTitle: (props) => (
+          headerTitle: props => (
             <View style={{ flex: 1, flexDirection: 'row' }}>
-              <Text style={{ fontSize: 24, fontWeight: 'bold' }}>{props.children}</Text>
+              <Text style={{ fontSize: 24, fontWeight: 'bold' }}>
+                {props.children}
+              </Text>
             </View>
           ),
           headerSearchBarOptions: {
             placeholder: 'Search',
-            onChangeText: (event) => setSearch(event.nativeEvent.text),
+            onChangeText: event => setSearch(event.nativeEvent.text),
             tintColor: '#000',
             autoFocus: true,
             hideWhenScrolling: false,
@@ -34,10 +39,19 @@ export default function SearchScreen() {
         data={userList}
         contentInsetAdjustmentBehavior="automatic"
         ItemSeparatorComponent={() => (
-          <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: Colors.border }} />
+          <View
+            style={{
+              height: StyleSheet.hairlineWidth,
+              backgroundColor: Colors.border,
+            }}
+          />
         )}
-        ListEmptyComponent={() => <Text style={styles.emptyText}>No users found</Text>}
-        renderItem={({ item }) => <ProfileSearchResult key={item._id} user={item} />}
+        ListEmptyComponent={() => (
+          <Text style={styles.emptyText}>No users found</Text>
+        )}
+        renderItem={({ item }) => (
+          <ProfileSearchResult key={item._id} user={item} />
+        )}
       />
     </View>
   );

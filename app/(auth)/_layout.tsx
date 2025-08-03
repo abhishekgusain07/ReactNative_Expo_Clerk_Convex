@@ -7,7 +7,11 @@ const Layout = () => {
 
   return (
     <Stack
-      screenOptions={{ contentStyle: { backgroundColor: 'white' }, headerShadowVisible: false }}>
+      screenOptions={{
+        contentStyle: { backgroundColor: 'white' },
+        headerShadowVisible: false,
+      }}
+    >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen
         name="(modal)/create"
@@ -16,7 +20,11 @@ const Layout = () => {
           title: 'New thread',
           headerRight: () => (
             <TouchableOpacity>
-              <Ionicons name="ellipsis-horizontal-circle" size={24} color="#000" />
+              <Ionicons
+                name="ellipsis-horizontal-circle"
+                size={24}
+                color="#000"
+              />
             </TouchableOpacity>
           ),
         }}
@@ -58,7 +66,11 @@ const Layout = () => {
           ),
           headerRight: () => (
             <TouchableOpacity>
-              <Ionicons name="ellipsis-horizontal-circle" size={24} color="white" />
+              <Ionicons
+                name="ellipsis-horizontal-circle"
+                size={24}
+                color="white"
+              />
             </TouchableOpacity>
           ),
         }}

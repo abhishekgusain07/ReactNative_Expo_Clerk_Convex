@@ -11,7 +11,9 @@ type UserProfileProps = {
 };
 
 export const UserProfile = ({ userId }: UserProfileProps) => {
-  const profile = useQuery(api.users.getUserById, { userId: userId as Id<'users'> });
+  const profile = useQuery(api.users.getUserById, {
+    userId: userId as Id<'users'>,
+  });
   const { userProfile } = useUserProfile();
   const isSelf = userProfile?._id === userId;
 
@@ -24,10 +26,15 @@ export const UserProfile = ({ userId }: UserProfileProps) => {
           </Text>
           <Text style={styles.email}>{profile?.email}</Text>
         </View>
-        <Image source={{ uri: profile?.imageUrl as string }} style={styles.image} />
+        <Image
+          source={{ uri: profile?.imageUrl as string }}
+          style={styles.image}
+        />
       </View>
 
-      <Text style={styles.bio}>{profile?.bio ? profile?.bio : 'No bio yet'}</Text>
+      <Text style={styles.bio}>
+        {profile?.bio ? profile?.bio : 'No bio yet'}
+      </Text>
       <Text>
         {profile?.followersCount} followers · {profile?.websiteUrl}
       </Text>
@@ -36,12 +43,15 @@ export const UserProfile = ({ userId }: UserProfileProps) => {
         {isSelf && (
           <>
             <Link
-              href={`/(modal)/edit-profile?biostring=${
-                profile?.bio ? encodeURIComponent(profile?.bio) : ''
-              }&linkstring=${profile?.websiteUrl ? encodeURIComponent(profile?.websiteUrl) : ''}&userId=${
-                profile?._id
-              }&imageUrl=${profile?.imageUrl ? encodeURIComponent(profile?.imageUrl) : ''} ` as any}
-              asChild>
+              href={
+                `/(modal)/edit-profile?biostring=${
+                  profile?.bio ? encodeURIComponent(profile?.bio) : ''
+                }&linkstring=${profile?.websiteUrl ? encodeURIComponent(profile?.websiteUrl) : ''}&userId=${
+                  profile?._id
+                }&imageUrl=${profile?.imageUrl ? encodeURIComponent(profile?.imageUrl) : ''} ` as any
+              }
+              asChild
+            >
               <TouchableOpacity style={styles.button}>
                 <Text style={styles.buttonText}>Edit profile</Text>
               </TouchableOpacity>

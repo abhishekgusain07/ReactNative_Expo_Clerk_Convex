@@ -20,7 +20,9 @@ import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 
 const Page = () => {
   const { id } = useLocalSearchParams();
-  const thread = useQuery(api.messages.getThreadById, { messageId: id as Id<'messages'> });
+  const thread = useQuery(api.messages.getThreadById, {
+    messageId: id as Id<'messages'>,
+  });
   const { userProfile } = useUserProfile();
   const tabBarHeight = useBottomTabBarHeight();
 
@@ -28,7 +30,9 @@ const Page = () => {
     <View style={{ flexGrow: 1, marginBottom: 0 }}>
       <ScrollView>
         {thread ? (
-          <Thread thread={thread as Doc<'messages'> & { creator: Doc<'users'> }} />
+          <Thread
+            thread={thread as Doc<'messages'> & { creator: Doc<'users'> }}
+          />
         ) : (
           <ActivityIndicator />
         )}

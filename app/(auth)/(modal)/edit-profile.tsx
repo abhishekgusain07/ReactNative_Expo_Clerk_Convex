@@ -1,4 +1,11 @@
-import { StyleSheet, Text, TextInput, View, TouchableOpacity, Image } from 'react-native';
+import {
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  TouchableOpacity,
+  Image,
+} from 'react-native';
 import React, { useState } from 'react';
 import { Colors } from '@/constants/Colors';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
@@ -22,7 +29,8 @@ const Page = () => {
   const generateUploadUrl = useMutation(api.users.generateUploadUrl);
   const updateImage = useMutation(api.users.updateImage);
 
-  const [selectedImage, setSelectedImage] = useState<ImagePicker.ImagePickerAsset | null>(null);
+  const [selectedImage, setSelectedImage] =
+    useState<ImagePicker.ImagePickerAsset | null>(null);
 
   const router = useRouter();
 
@@ -104,7 +112,12 @@ const Page = () => {
       </View>
       <View style={styles.section}>
         <Text style={styles.label}>Link</Text>
-        <TextInput value={link} onChangeText={setLink} placeholder="Link" autoCapitalize="none" />
+        <TextInput
+          value={link}
+          onChangeText={setLink}
+          placeholder="Link"
+          autoCapitalize="none"
+        />
       </View>
     </View>
   );

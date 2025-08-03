@@ -1,5 +1,12 @@
 import React from 'react';
-import { StyleSheet, Text, View, Image, TouchableOpacity, ScrollView } from 'react-native';
+import {
+  StyleSheet,
+  Text,
+  View,
+  Image,
+  TouchableOpacity,
+  ScrollView,
+} from 'react-native';
 import { Feather, Ionicons } from '@expo/vector-icons';
 import { User } from '@/convex/schema';
 import { Doc } from '@/convex/_generated/dataModel';
@@ -13,7 +20,14 @@ type ThreadProps = {
 };
 
 const Thread = ({ thread }: ThreadProps) => {
-  const { content, mediaFiles, likeCount, commentCount, retweetCount, creator } = thread;
+  const {
+    content,
+    mediaFiles,
+    likeCount,
+    commentCount,
+    retweetCount,
+    creator,
+  } = thread;
   const likeThread = useMutation(api.messages.likeThread);
 
   return (
@@ -43,12 +57,14 @@ const Thread = ({ thread }: ThreadProps) => {
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.mediaContainer}>
+            contentContainerStyle={styles.mediaContainer}
+          >
             {mediaFiles.map((imageUrl, index) => (
               <Link
                 href={`/(auth)/(modal)/image/${encodeURIComponent(imageUrl)}?threadId=${thread._id}&likeCount=${likeCount}&commentCount=${commentCount}&retweetCount=${retweetCount}`}
                 key={index}
-                asChild>
+                asChild
+              >
                 <TouchableOpacity>
                   <Image source={{ uri: imageUrl }} style={styles.mediaImage} />
                 </TouchableOpacity>
@@ -59,7 +75,8 @@ const Thread = ({ thread }: ThreadProps) => {
         <View style={styles.actions}>
           <TouchableOpacity
             style={styles.actionButton}
-            onPress={() => likeThread({ messageId: thread._id })}>
+            onPress={() => likeThread({ messageId: thread._id })}
+          >
             <Ionicons name="heart-outline" size={24} color="black" />
             <Text style={styles.actionText}>{likeCount}</Text>
           </TouchableOpacity>
