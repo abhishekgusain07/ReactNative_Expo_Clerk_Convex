@@ -9,12 +9,15 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useOAuth } from '@clerk/clerk-expo';
+import { useQuery } from 'convex/react';
+import { api } from '@/convex/_generated/api';
 
 const { width, height } = Dimensions.get('window');
 
 export default function SigninPage() {
   const { startOAuthFlow: googleAuth } = useOAuth({ strategy: 'oauth_google' });
-
+  const data = useQuery(api.users.getAllUser)
+  console.log(data)
   const handleGoogleLogin = async () => {
     try {
       const { createdSessionId, setActive } = await googleAuth();

@@ -1,5 +1,5 @@
 import { Slot, SplashScreen, Stack } from 'expo-router';
-import { ClerkLoaded, ClerkProvider } from '@clerk/clerk-expo';
+import { ClerkLoaded, ClerkProvider, useAuth } from '@clerk/clerk-expo';
 import { tokenCache } from '@/utils/cache';
 import { LogBox } from 'react-native';
 import {
@@ -10,9 +10,18 @@ import {
   DMSans_500Medium_Italic,
 } from '@expo-google-fonts/dm-sans';
 import { useEffect } from 'react';
+import { ConvexProvider, ConvexReactClient } from "convex/react"
+import { ConvexProviderWithClerk } from "convex/react-clerk"
+
 
 const clerkPublishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY;
+const convexClient = new ConvexReactClient(process.env.EXPO_PUBLIC_CONVEX_URL!, {
+  unsavedChangesWarning: false
+})
+
 LogBox.ignoreLogs(['Clerk: Clerk has been loaded with development keys']);
+
+
 
 //prevent auto hide of splashscreen
 SplashScreen.preventAutoHideAsync();
@@ -37,7 +46,9 @@ export default function RootLayout() {
       tokenCache={tokenCache}
     >
       <ClerkLoaded>
-        <InitialLayout />
+        <ConvexProvider client={convexClient}>
+          <InitialLayout />
+        </ConvexProvider>
       </ClerkLoaded>
     </ClerkProvider>
   );
