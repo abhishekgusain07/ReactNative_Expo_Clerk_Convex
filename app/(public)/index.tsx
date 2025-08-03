@@ -1,4 +1,3 @@
-import { Colors } from '@/constants/Colors';
 import {
   View,
   Text,
@@ -37,9 +36,10 @@ export default function SigninPage() {
         {/* Header Section */}
         <View style={styles.headerContainer}>
           <View style={styles.logoContainer}>
-            <View style={styles.logoCircle}>
-              <Text style={styles.logoText}>✨</Text>
-            </View>
+            <Image
+              source={require('@/assets/icons/sprout.png')}
+              style={styles.logoIcon}
+            />
           </View>
           <Text style={styles.welcomeTitle}>Welcome Back</Text>
           <Text style={styles.welcomeSubtitle}>
@@ -106,21 +106,10 @@ const styles = StyleSheet.create({
   logoContainer: {
     marginBottom: 32,
   },
-  logoCircle: {
+  logoIcon: {
     width: 80,
     height: 80,
-    borderRadius: 40,
-    backgroundColor: '#ffffff',
-    justifyContent: 'center',
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 12,
-    elevation: 8,
+    resizeMode: 'contain',
   },
   logoText: {
     fontSize: 32,
