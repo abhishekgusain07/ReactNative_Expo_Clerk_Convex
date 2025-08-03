@@ -5,12 +5,15 @@ import {
   Image,
   TouchableOpacity,
   StyleSheet,
-  ScrollView,
+  SafeAreaView,
+  Dimensions,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useOAuth } from '@clerk/clerk-expo';
 
-export default function Index() {
+const { width, height } = Dimensions.get('window');
+
+export default function SigninPage() {
   const { startOAuthFlow: googleAuth } = useOAuth({ strategy: 'oauth_google' });
 
   const handleGoogleLogin = async () => {
@@ -26,101 +29,195 @@ export default function Index() {
   };
 
   return (
-    <View style={styles.container}>
-      <Image
-        source={require('@/assets/images/login.png')}
-        style={styles.loginImage}
-      />
-      <ScrollView contentContainerStyle={styles.container}>
-        <Text style={styles.title}>How would you like to use Threads?</Text>
+    <SafeAreaView style={styles.container}>
+      <LinearGradient
+        colors={['#f8fafc', '#e2e8f0']}
+        style={styles.gradientBackground}
+      >
+        {/* Header Section */}
+        <View style={styles.headerContainer}>
+          <View style={styles.logoContainer}>
+            <View style={styles.logoCircle}>
+              <Text style={styles.logoText}>✨</Text>
+            </View>
+          </View>
+          <Text style={styles.welcomeTitle}>Welcome Back</Text>
+          <Text style={styles.welcomeSubtitle}>
+            Sign in to continue to your account
+          </Text>
+        </View>
 
-        <View style={styles.buttonContainer}>
+        {/* Content Section */}
+        <View style={styles.contentContainer}>
           <TouchableOpacity
-            style={styles.loginButton}
+            style={styles.googleButton}
             onPress={handleGoogleLogin}
+            activeOpacity={0.9}
           >
-            <View style={styles.loginButtonContent}>
-              <Text style={styles.loginButtonText}>Continue with Google</Text>
-              <Ionicons
-                name="chevron-forward"
-                size={24}
-                color={Colors.border}
+            <View style={styles.googleButtonContent}>
+              <Image
+                source={require('@/assets/icons/google.png')}
+                style={styles.googleIcon}
               />
+              <Text style={styles.googleButtonText}>Continue with Google</Text>
             </View>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.loginButton}>
-            <View style={styles.loginButtonContent}>
-              <Text style={styles.loginButtonText}>Use without a profile</Text>
-              <Ionicons
-                name="chevron-forward"
-                size={24}
-                color={Colors.border}
-              />
-            </View>
-            <Text style={styles.loginButtonSubtitle}>
-              You can browse Threads without a profile, but won't be able to
-              post, interact or get personalised recommendations.
+          <View style={styles.dividerContainer}>
+            <View style={styles.dividerLine} />
+            <Text style={styles.dividerText}>or</Text>
+            <View style={styles.dividerLine} />
+          </View>
+
+          <TouchableOpacity style={styles.guestButton} activeOpacity={0.8}>
+            <Text style={styles.guestButtonText}>Continue as Guest</Text>
+            <Text style={styles.guestButtonSubtitle}>
+              Browse without an account
             </Text>
           </TouchableOpacity>
         </View>
-      </ScrollView>
-    </View>
+
+        {/* Footer */}
+        <View style={styles.footer}>
+          <Text style={styles.footerText}>
+            By continuing, you agree to our Terms of Service and Privacy Policy
+          </Text>
+        </View>
+      </LinearGradient>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    alignItems: 'center',
-    gap: 20,
-    backgroundColor: Colors.background,
+    backgroundColor: '#ffffff',
   },
-  loginImage: {
-    width: '100%',
-    height: 350,
-    resizeMode: 'cover',
-  },
-  title: {
-    fontSize: 17,
-    fontFamily: 'DMSans_500Medium',
-  },
-  buttonContainer: {
-    gap: 20,
-    marginHorizontal: 20,
-  },
-  loginButton: {
-    backgroundColor: '#fff',
-    paddingVertical: 20,
-    paddingHorizontal: 20,
-    borderRadius: 8,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.border,
-  },
-  loginButtonText: {
-    color: '#000',
-    fontSize: 15,
-    fontFamily: 'DMSans_500Medium',
+  gradientBackground: {
     flex: 1,
   },
-  loginButtonContent: {
+  headerContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 32,
+    paddingTop: 60,
+  },
+  logoContainer: {
+    marginBottom: 32,
+  },
+  logoCircle: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: '#ffffff',
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
+    elevation: 8,
+  },
+  logoText: {
+    fontSize: 32,
+  },
+  welcomeTitle: {
+    fontSize: 32,
+    fontWeight: '700',
+    color: '#1e293b',
+    marginBottom: 8,
+    textAlign: 'center',
+  },
+  welcomeSubtitle: {
+    fontSize: 16,
+    color: '#64748b',
+    textAlign: 'center',
+    lineHeight: 24,
+  },
+  contentContainer: {
+    paddingHorizontal: 32,
+    paddingBottom: 32,
+  },
+  googleButton: {
+    backgroundColor: '#ffffff',
+    borderRadius: 16,
+    paddingVertical: 18,
+    paddingHorizontal: 24,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 4,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+  },
+  googleButtonContent: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    justifyContent: 'center',
   },
-  loginButtonImage: {
-    width: 50,
-    height: 50,
+  googleIcon: {
+    width: 24,
+    height: 24,
+    marginRight: 12,
   },
-  loginButtonSubtitle: {
-    fontSize: 12,
-    fontFamily: 'DMSans_400Regular',
-    color: '#acacac',
-    marginTop: 5,
+  googleButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#374151',
   },
-  switchAccountButtonText: {
+  dividerContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginVertical: 32,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: '#e2e8f0',
+  },
+  dividerText: {
+    marginHorizontal: 16,
     fontSize: 14,
-    color: Colors.border,
-    alignSelf: 'center',
+    color: '#94a3b8',
+    fontWeight: '500',
+  },
+  guestButton: {
+    backgroundColor: 'transparent',
+    borderRadius: 16,
+    paddingVertical: 18,
+    paddingHorizontal: 24,
+    borderWidth: 2,
+    borderColor: '#e2e8f0',
+    borderStyle: 'dashed',
+  },
+  guestButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#64748b',
+    textAlign: 'center',
+    marginBottom: 4,
+  },
+  guestButtonSubtitle: {
+    fontSize: 14,
+    color: '#94a3b8',
+    textAlign: 'center',
+  },
+  footer: {
+    paddingHorizontal: 32,
+    paddingBottom: 32,
+  },
+  footerText: {
+    fontSize: 12,
+    color: '#94a3b8',
+    textAlign: 'center',
+    lineHeight: 18,
   },
 });
