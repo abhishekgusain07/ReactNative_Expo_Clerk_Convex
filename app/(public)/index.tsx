@@ -16,8 +16,7 @@ const { width, height } = Dimensions.get('window');
 
 export default function SigninPage() {
   const { startOAuthFlow: googleAuth } = useOAuth({ strategy: 'oauth_google' });
-  const data = useQuery(api.users.getAllUser)
-  console.log(data)
+  
   const handleGoogleLogin = async () => {
     try {
       const { createdSessionId, setActive } = await googleAuth();
