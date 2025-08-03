@@ -271,16 +271,6 @@ const ThreadComposer: React.FC<ThreadComposerProps> = ({
   return (
     <TouchableOpacity
       onPress={handleCreatePress}
-      style={
-        isPreview && {
-          top: 0,
-          left: 0,
-          right: 0,
-          zIndex: 1000,
-          height: 100,
-          pointerEvents: 'box-only',
-        }
-      }
     >
       <View style={styles.topRow}>
         <Image
