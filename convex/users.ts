@@ -58,7 +58,7 @@ export const getUserById = query({
 export const createUser = internalMutation({
   args: {
     clerkId: v.string(),
-    email: v.string(),
+    email: v.optional(v.string()),
     first_name: v.optional(v.string()),
     last_name: v.optional(v.string()),
     imageUrl: v.optional(v.string()),
