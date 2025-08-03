@@ -9,6 +9,7 @@ import {
   Alert,
   InputAccessoryView,
   ScrollView,
+  ActivityIndicator,
 } from 'react-native';
 import { FontAwesome6, Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { useUserProfile } from '@/hooks/useUserProfile';
@@ -40,6 +41,7 @@ const ThreadComposer: React.FC<ThreadComposerProps> = ({
   const [mediaFiles, setMediaFiles] = useState<ImagePicker.ImagePickerAsset[]>(
     []
   );
+  const [isPosting, setIsPosting] = useState(false);
   const generateUploadUrl = useMutation(api.messages.generateUploadUrl);
 
   const handleSubmit = async () => {
@@ -61,6 +63,12 @@ const ThreadComposer: React.FC<ThreadComposerProps> = ({
       return;
     }
 
+    if (!threadContent.trim() && mediaFiles.length === 0) {
+      Alert.alert('Empty Post', 'Please add some content or media to your thread.');
+      return;
+    }
+
+    setIsPosting(true);
     try {
       const mediaStorageIds = await Promise.all(
         mediaFiles.map(file => uploadMediaFile(file))
@@ -76,31 +84,61 @@ const ThreadComposer: React.FC<ThreadComposerProps> = ({
     } catch (error) {
       Alert.alert('Error', 'Failed to post thread. Please try again.');
       console.error('Error posting thread:', error);
+    } finally {
+      setIsPosting(false);
     }
   };
 
   const handleCancel = () => {
-    setThreadContent('');
-    Alert.alert('Discard thread?', '', [
-      {
-        text: 'Discard',
-        onPress: () => router.dismiss(),
-        style: 'destructive',
-      },
-      {
-        text: 'Save Draft',
-        style: 'cancel',
-      },
-      {
-        text: 'Cancel',
-        style: 'cancel',
-      },
-    ]);
+    if (threadContent.trim() || mediaFiles.length > 0) {
+      Alert.alert('Discard thread?', '', [
+        {
+          text: 'Discard',
+          onPress: () => {
+            setThreadContent('');
+            setMediaFiles([]);
+            router.dismiss();
+          },
+          style: 'destructive',
+        },
+        {
+          text: 'Save Draft',
+          style: 'cancel',
+        },
+        {
+          text: 'Cancel',
+          style: 'cancel',
+        },
+      ]);
+    } else {
+      router.dismiss();
+    }
   };
 
   const removeThread = () => {
-    setThreadContent('');
-    setMediaFiles([]);
+    if (threadContent.trim() || mediaFiles.length > 0) {
+      Alert.alert('Discard thread?', '', [
+        {
+          text: 'Discard',
+          onPress: () => {
+            setThreadContent('');
+            setMediaFiles([]);
+            router.dismiss();
+          },
+          style: 'destructive',
+        },
+        {
+          text: 'Save Draft',
+          style: 'cancel',
+        },
+        {
+          text: 'Cancel',
+          style: 'cancel',
+        },
+      ]);
+    } else {
+      router.dismiss();
+    }
   };
 
   const selectImage = async (source: 'camera' | 'library') => {
@@ -179,15 +217,6 @@ const ThreadComposer: React.FC<ThreadComposerProps> = ({
         }
       }
     >
-      <Stack.Screen
-        options={{
-          headerLeft: () => (
-            <TouchableOpacity onPress={handleCancel}>
-              <Text>Cancel</Text>
-            </TouchableOpacity>
-          ),
-        }}
-      />
       <View style={styles.topRow}>
         <Image
           source={{ 
@@ -239,7 +268,7 @@ const ThreadComposer: React.FC<ThreadComposerProps> = ({
               <Ionicons 
                 name="images-outline" 
                 size={24} 
-                color={isSignedIn ? Colors.border : '#ccc'} 
+                color={isSignedIn ? Colors.secondary : Colors.disabled} 
               />
             </TouchableOpacity>
             <TouchableOpacity
@@ -250,47 +279,51 @@ const ThreadComposer: React.FC<ThreadComposerProps> = ({
               <Ionicons 
                 name="camera-outline" 
                 size={24} 
-                color={isSignedIn ? Colors.border : '#ccc'} 
+                color={isSignedIn ? Colors.secondary : Colors.disabled} 
               />
             </TouchableOpacity>
             <TouchableOpacity 
               style={[styles.iconButton, !isSignedIn && styles.disabledButton]}
               disabled={!isSignedIn}
+              onPress={() => isSignedIn && Alert.alert('GIF', 'GIF functionality coming soon')}
             >
               <MaterialIcons 
                 name="gif" 
                 size={24} 
-                color={isSignedIn ? Colors.border : '#ccc'} 
+                color={isSignedIn ? Colors.secondary : Colors.disabled} 
               />
             </TouchableOpacity>
             <TouchableOpacity 
               style={[styles.iconButton, !isSignedIn && styles.disabledButton]}
               disabled={!isSignedIn}
+              onPress={() => isSignedIn && Alert.alert('Voice Note', 'Voice note functionality coming soon')}
             >
               <Ionicons 
                 name="mic-outline" 
                 size={24} 
-                color={isSignedIn ? Colors.border : '#ccc'} 
+                color={isSignedIn ? Colors.secondary : Colors.disabled} 
               />
             </TouchableOpacity>
             <TouchableOpacity 
               style={[styles.iconButton, !isSignedIn && styles.disabledButton]}
               disabled={!isSignedIn}
+              onPress={() => isSignedIn && Alert.alert('Hashtags', 'Hashtag functionality coming soon')}
             >
               <FontAwesome6 
                 name="hashtag" 
                 size={24} 
-                color={isSignedIn ? Colors.border : '#ccc'} 
+                color={isSignedIn ? Colors.secondary : Colors.disabled} 
               />
             </TouchableOpacity>
             <TouchableOpacity 
               style={[styles.iconButton, !isSignedIn && styles.disabledButton]}
               disabled={!isSignedIn}
+              onPress={() => isSignedIn && Alert.alert('Analytics', 'Analytics functionality coming soon')}
             >
               <Ionicons
                 name="stats-chart-outline"
                 size={24}
-                color={isSignedIn ? Colors.border : '#ccc'}
+                color={isSignedIn ? Colors.secondary : Colors.disabled}
               />
             </TouchableOpacity>
           </View>
@@ -312,13 +345,21 @@ const ThreadComposer: React.FC<ThreadComposerProps> = ({
               : ' Profiles that you follow can reply and quote'}
           </Text>
           <TouchableOpacity 
-            style={[styles.submitButton, !isSignedIn && styles.disabledSubmitButton]} 
+            style={[
+              styles.submitButton, 
+              !isSignedIn && styles.disabledSubmitButton,
+              isPosting && styles.loadingSubmitButton
+            ]} 
             onPress={handleSubmit}
-            disabled={!isSignedIn}
+            disabled={!isSignedIn || isPosting}
           >
-            <Text style={[styles.submitButtonText, !isSignedIn && styles.disabledSubmitButtonText]}>
-              {isSignedIn ? 'Post' : 'Sign In to Post'}
-            </Text>
+            {isPosting ? (
+              <ActivityIndicator size="small" color={Colors.buttonText} />
+            ) : (
+              <Text style={[styles.submitButtonText, !isSignedIn && styles.disabledSubmitButtonText]}>
+                {isSignedIn ? 'Post' : 'Sign In to Post'}
+              </Text>
+            )}
           </TouchableOpacity>
         </View>
       </InputAccessoryView>
@@ -329,90 +370,128 @@ const ThreadComposer: React.FC<ThreadComposerProps> = ({
 const styles = StyleSheet.create({
   topRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 16,
-    padding: 12,
+    alignItems: 'flex-start',
+    marginBottom: 0,
+    padding: 16,
+    paddingBottom: 12,
     gap: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: Colors.border,
+    backgroundColor: Colors.background,
   },
   avatar: {
     width: 40,
     height: 40,
     borderRadius: 20,
     alignSelf: 'flex-start',
+    marginTop: 4,
   },
   centerContainer: {
     flex: 1,
+    minHeight: 120,
   },
   name: {
     fontSize: 16,
-    fontWeight: 'bold',
+    fontWeight: '600',
+    color: Colors.primary,
+    marginBottom: 4,
   },
   input: {
     fontSize: 16,
-    maxHeight: 100,
+    lineHeight: 22,
+    color: Colors.primary,
+    minHeight: 60,
+    textAlignVertical: 'top',
+    paddingTop: 0,
   },
   cancelButton: {
-    marginLeft: 12,
+    marginLeft: 8,
     alignSelf: 'flex-start',
+    marginTop: 4,
+    padding: 8,
+    borderRadius: 20,
+    backgroundColor: Colors.itemBackground,
   },
   iconRow: {
     flexDirection: 'row',
-    paddingVertical: 12,
+    paddingVertical: 16,
+    paddingTop: 12,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: Colors.divider,
+    marginTop: 8,
   },
   iconButton: {
-    marginRight: 16,
+    marginRight: 20,
+    padding: 8,
+    borderRadius: 8,
   },
   disabledButton: {
-    opacity: 0.5,
+    opacity: 0.4,
   },
   keyboardAccessory: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 12,
+    padding: 16,
     paddingLeft: 64,
     gap: 12,
+    backgroundColor: Colors.background,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: Colors.divider,
   },
   keyboardAccessoryText: {
     flex: 1,
-    color: Colors.border,
+    color: Colors.secondary,
+    fontSize: 14,
+    lineHeight: 20,
   },
   submitButton: {
-    backgroundColor: '#000',
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 20,
+    backgroundColor: Colors.buttonPrimary,
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: 24,
+    minWidth: 80,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: Colors.shadow,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 2,
   },
   disabledSubmitButton: {
-    backgroundColor: '#ccc',
+    backgroundColor: Colors.buttonDisabled,
+    shadowOpacity: 0,
+    elevation: 0,
+  },
+  loadingSubmitButton: {
+    backgroundColor: Colors.buttonPrimary,
   },
   submitButtonText: {
-    color: '#fff',
-    fontWeight: 'bold',
+    color: Colors.buttonText,
+    fontWeight: '600',
+    fontSize: 16,
   },
   disabledSubmitButtonText: {
-    color: '#666',
+    color: Colors.buttonTextDisabled,
   },
   mediaContainer: {
     position: 'relative',
-    marginRight: 10,
-    marginTop: 10,
+    marginRight: 12,
+    marginTop: 12,
+    borderRadius: 8,
+    overflow: 'hidden',
   },
   deleteIconContainer: {
     position: 'absolute',
-    top: 15,
-    right: 15,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    borderRadius: 12,
-    padding: 4,
+    top: 8,
+    right: 8,
+    backgroundColor: Colors.overlay,
+    borderRadius: 16,
+    padding: 6,
+    zIndex: 1,
   },
   mediaImage: {
-    width: 100,
-    height: 200,
-    borderRadius: 6,
-    marginRight: 10,
-    marginTop: 10,
+    width: 120,
+    height: 160,
+    borderRadius: 8,
   },
 });
 

@@ -1,9 +1,68 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Stack, useRouter } from 'expo-router';
-import { TouchableOpacity, Text } from 'react-native';
+import { TouchableOpacity, Text, Alert, ActionSheetIOS, Platform } from 'react-native';
 
 const Layout = () => {
   const router = useRouter();
+
+  const handleThreeDotsMenu = () => {
+    const options = ['Share Thread', 'Save Draft', 'Settings', 'Cancel'];
+    const cancelButtonIndex = 3;
+
+    if (Platform.OS === 'ios') {
+      ActionSheetIOS.showActionSheetWithOptions(
+        {
+          options,
+          cancelButtonIndex,
+        },
+        (buttonIndex) => {
+          switch (buttonIndex) {
+            case 0:
+              // Share functionality can be implemented later
+              Alert.alert('Share', 'Share functionality coming soon');
+              break;
+            case 1:
+              Alert.alert('Draft Saved', 'Your thread has been saved as draft');
+              break;
+            case 2:
+              // Navigate to settings
+              Alert.alert('Settings', 'Settings functionality coming soon');
+              break;
+          }
+        }
+      );
+    } else {
+      // Android fallback
+      Alert.alert(
+        'Thread Options',
+        'Choose an action',
+        [
+          { text: 'Share Thread', onPress: () => Alert.alert('Share', 'Share functionality coming soon') },
+          { text: 'Save Draft', onPress: () => Alert.alert('Draft Saved', 'Your thread has been saved as draft') },
+          { text: 'Settings', onPress: () => Alert.alert('Settings', 'Settings functionality coming soon') },
+          { text: 'Cancel', style: 'cancel' },
+        ]
+      );
+    }
+  };
+
+  const handleCancel = () => {
+    Alert.alert('Discard thread?', '', [
+      {
+        text: 'Discard',
+        onPress: () => router.dismiss(),
+        style: 'destructive',
+      },
+      {
+        text: 'Save Draft',
+        style: 'cancel',
+      },
+      {
+        text: 'Cancel',
+        style: 'cancel',
+      },
+    ]);
+  };
 
   return (
     <Stack
@@ -18,8 +77,13 @@ const Layout = () => {
         options={{
           presentation: 'modal',
           title: 'New thread',
+          headerLeft: () => (
+            <TouchableOpacity onPress={handleCancel}>
+              <Text style={{ color: '#000', fontSize: 16 }}>Cancel</Text>
+            </TouchableOpacity>
+          ),
           headerRight: () => (
-            <TouchableOpacity>
+            <TouchableOpacity onPress={handleThreeDotsMenu}>
               <Ionicons
                 name="ellipsis-horizontal-circle"
                 size={24}

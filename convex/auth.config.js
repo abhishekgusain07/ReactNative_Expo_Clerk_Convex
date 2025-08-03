@@ -1,7 +1,7 @@
 export default {
   providers: [
     {
-      domain: 'https://obliging-bulldog-86.clerk.accounts.dev',
+      domain: 'https://divine-jawfish-67.clerk.accounts.dev',
       applicationID: 'convex',
     },
   ],
