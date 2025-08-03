@@ -11,32 +11,57 @@ type UserProfileProps = {
 };
 
 export const UserProfile = ({ userId }: UserProfileProps) => {
-  const profile = useQuery(api.users.getUserById, {
-    userId: userId as Id<'users'>,
-  });
+  const profile = useQuery(
+    api.users.getUserById, 
+    userId ? { userId: userId as Id<'users'> } : "skip"
+  );
   const { userProfile } = useUserProfile();
   const isSelf = userProfile?._id === userId;
+
+  if (!userId) {
+    return (
+      <View style={styles.container}>
+        <Text style={styles.errorText}>No user ID provided</Text>
+      </View>
+    );
+  }
+
+  if (profile === undefined) {
+    return (
+      <View style={styles.container}>
+        <Text style={styles.loadingText}>Loading profile...</Text>
+      </View>
+    );
+  }
+
+  if (profile === null) {
+    return (
+      <View style={styles.container}>
+        <Text style={styles.errorText}>User not found</Text>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
       <View style={styles.profileContainer}>
         <View style={styles.profileTextContainer}>
           <Text style={styles.name}>
-            {profile?.first_name} {profile?.last_name}
+            {profile.first_name} {profile.last_name}
           </Text>
-          <Text style={styles.email}>{profile?.email}</Text>
+          <Text style={styles.email}>{profile.email}</Text>
         </View>
         <Image
-          source={{ uri: profile?.imageUrl as string }}
+          source={{ uri: profile.imageUrl as string }}
           style={styles.image}
         />
       </View>
 
       <Text style={styles.bio}>
-        {profile?.bio ? profile?.bio : 'No bio yet'}
+        {profile.bio ? profile.bio : 'No bio yet'}
       </Text>
       <Text>
-        {profile?.followersCount} followers · {profile?.websiteUrl}
+        {profile.followersCount} followers · {profile.websiteUrl}
       </Text>
 
       <View style={styles.buttonRow}>
@@ -45,10 +70,10 @@ export const UserProfile = ({ userId }: UserProfileProps) => {
             <Link
               href={
                 `/(modal)/edit-profile?biostring=${
-                  profile?.bio ? encodeURIComponent(profile?.bio) : ''
-                }&linkstring=${profile?.websiteUrl ? encodeURIComponent(profile?.websiteUrl) : ''}&userId=${
-                  profile?._id
-                }&imageUrl=${profile?.imageUrl ? encodeURIComponent(profile?.imageUrl) : ''} ` as any
+                  profile.bio ? encodeURIComponent(profile.bio) : ''
+                }&linkstring=${profile.websiteUrl ? encodeURIComponent(profile.websiteUrl) : ''}&userId=${
+                  profile._id
+                }&imageUrl=${profile.imageUrl ? encodeURIComponent(profile.imageUrl) : ''} ` as any
               }
               asChild
             >
@@ -137,5 +162,17 @@ const styles = StyleSheet.create({
   fullButtonText: {
     fontWeight: 'bold',
     color: 'white',
+  },
+  errorText: {
+    fontSize: 16,
+    color: 'red',
+    textAlign: 'center',
+    marginTop: 20,
+  },
+  loadingText: {
+    fontSize: 16,
+    color: 'gray',
+    textAlign: 'center',
+    marginTop: 20,
   },
 });

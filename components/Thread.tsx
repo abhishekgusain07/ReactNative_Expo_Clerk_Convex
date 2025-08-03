@@ -6,6 +6,7 @@ import {
   Image,
   TouchableOpacity,
   ScrollView,
+  Alert,
 } from 'react-native';
 import { Feather, Ionicons } from '@expo/vector-icons';
 import { User } from '@/convex/schema';
@@ -13,7 +14,8 @@ import { Doc } from '@/convex/_generated/dataModel';
 import { useMutation } from 'convex/react';
 import { api } from '@/convex/_generated/api';
 import { Colors } from '@/constants/Colors';
-import { Link } from 'expo-router';
+import { Link, useRouter } from 'expo-router';
+import { useAuth } from '@clerk/clerk-expo';
 
 type ThreadProps = {
   thread: Doc<'messages'> & { creator: Doc<'users'> };
@@ -29,6 +31,26 @@ const Thread = ({ thread }: ThreadProps) => {
     creator,
   } = thread;
   const likeThread = useMutation(api.messages.likeThread);
+  const { isSignedIn } = useAuth();
+  const router = useRouter();
+
+  const handleLike = () => {
+    if (!isSignedIn) {
+      Alert.alert(
+        'Authentication Required',
+        'You need to sign in to like threads.',
+        [
+          { text: 'Cancel', style: 'cancel' },
+          { 
+            text: 'Sign In', 
+            onPress: () => router.replace('/(public)')
+          },
+        ]
+      );
+      return;
+    }
+    likeThread({ messageId: thread._id });
+  };
 
   return (
     <View style={styles.container}>
@@ -75,7 +97,7 @@ const Thread = ({ thread }: ThreadProps) => {
         <View style={styles.actions}>
           <TouchableOpacity
             style={styles.actionButton}
-            onPress={() => likeThread({ messageId: thread._id })}
+            onPress={handleLike}
           >
             <Ionicons name="heart-outline" size={24} color="black" />
             <Text style={styles.actionText}>{likeCount}</Text>
