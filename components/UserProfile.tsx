@@ -12,8 +12,8 @@ type UserProfileProps = {
 
 export const UserProfile = ({ userId }: UserProfileProps) => {
   const profile = useQuery(
-    api.users.getUserById, 
-    userId ? { userId: userId as Id<'users'> } : "skip"
+    api.users.getUserById,
+    userId ? { userId: userId as Id<'users'> } : 'skip'
   );
   const { userProfile } = useUserProfile();
   const isSelf = userProfile?._id === userId;
@@ -57,9 +57,7 @@ export const UserProfile = ({ userId }: UserProfileProps) => {
         />
       </View>
 
-      <Text style={styles.bio}>
-        {profile.bio ? profile.bio : 'No bio yet'}
-      </Text>
+      <Text style={styles.bio}>{profile.bio ? profile.bio : 'No bio yet'}</Text>
       <Text>
         {profile.followersCount} followers · {profile.websiteUrl}
       </Text>

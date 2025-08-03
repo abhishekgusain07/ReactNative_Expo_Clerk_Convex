@@ -10,6 +10,7 @@ import {
   InputAccessoryView,
   ScrollView,
   ActivityIndicator,
+  Platform,
 } from 'react-native';
 import { FontAwesome6, Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { useUserProfile } from '@/hooks/useUserProfile';
@@ -51,12 +52,12 @@ const ThreadComposer: React.FC<ThreadComposerProps> = ({
         'You need to sign in to post threads.',
         [
           { text: 'Cancel', style: 'cancel' },
-          { 
-            text: 'Sign In', 
+          {
+            text: 'Sign In',
             onPress: () => {
               router.dismiss();
               router.replace('/(public)');
-            }
+            },
           },
         ]
       );
@@ -64,7 +65,10 @@ const ThreadComposer: React.FC<ThreadComposerProps> = ({
     }
 
     if (!threadContent.trim() && mediaFiles.length === 0) {
-      Alert.alert('Empty Post', 'Please add some content or media to your thread.');
+      Alert.alert(
+        'Empty Post',
+        'Please add some content or media to your thread.'
+      );
       return;
     }
 
@@ -78,11 +82,11 @@ const ThreadComposer: React.FC<ThreadComposerProps> = ({
         content: threadContent,
         mediaFiles: mediaStorageIds,
       });
-      
+
       // Clear form data
       setThreadContent('');
       setMediaFiles([]);
-      
+
       // Show success feedback with navigation options
       Alert.alert(
         'Thread Posted Successfully! 🎉',
@@ -210,7 +214,7 @@ const ThreadComposer: React.FC<ThreadComposerProps> = ({
     const options: ImagePicker.ImagePickerOptions = {
       allowsEditing: true,
       aspect: [4, 3],
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      mediaTypes: ['images'],
     };
 
     let result;
@@ -257,9 +261,9 @@ const ThreadComposer: React.FC<ThreadComposerProps> = ({
         'You need to sign in to create threads.',
         [
           { text: 'Cancel', style: 'cancel' },
-          { 
-            text: 'Sign In', 
-            onPress: () => router.replace('/(public)')
+          {
+            text: 'Sign In',
+            onPress: () => router.replace('/(public)'),
           },
         ]
       );
@@ -269,34 +273,38 @@ const ThreadComposer: React.FC<ThreadComposerProps> = ({
   };
 
   return (
-    <TouchableOpacity
-      onPress={handleCreatePress}
-    >
+    <TouchableOpacity onPress={handleCreatePress}>
       <View style={styles.topRow}>
         <Image
-          source={{ 
-            uri: userProfile?.imageUrl || 'https://via.placeholder.com/40x40/cccccc/ffffff?text=?' 
+          source={{
+            uri:
+              userProfile?.imageUrl ||
+              'https://via.placeholder.com/40x40/cccccc/ffffff?text=?',
           }}
           style={styles.avatar}
         />
         <View style={styles.centerContainer}>
           <Text style={styles.name}>
-            {isSignedIn ? `${userProfile?.first_name || ''} ${userProfile?.last_name || ''}` : 'Guest User'}
+            {isSignedIn
+              ? `${userProfile?.first_name || ''} ${userProfile?.last_name || ''}`
+              : 'Guest User'}
           </Text>
           <TextInput
             style={styles.input}
             placeholder={
-              !isSignedIn 
-                ? 'Sign in to post threads' 
-                : isReply 
-                  ? 'Reply to thread' 
+              !isSignedIn
+                ? 'Sign in to post threads'
+                : isReply
+                  ? 'Reply to thread'
                   : "What's new?"
             }
             value={threadContent}
             onChangeText={setThreadContent}
             multiline
             autoFocus={!isPreview}
-            inputAccessoryViewID={inputAccessoryViewID}
+            inputAccessoryViewID={
+              Platform.OS === 'ios' ? inputAccessoryViewID : undefined
+            }
             editable={isSignedIn}
           />
           {mediaFiles.length > 0 && (
@@ -320,10 +328,10 @@ const ThreadComposer: React.FC<ThreadComposerProps> = ({
               onPress={() => isSignedIn && selectImage('library')}
               disabled={!isSignedIn}
             >
-              <Ionicons 
-                name="images-outline" 
-                size={24} 
-                color={isSignedIn ? Colors.secondary : Colors.disabled} 
+              <Ionicons
+                name="images-outline"
+                size={24}
+                color={isSignedIn ? Colors.secondary : Colors.disabled}
               />
             </TouchableOpacity>
             <TouchableOpacity
@@ -331,49 +339,64 @@ const ThreadComposer: React.FC<ThreadComposerProps> = ({
               onPress={() => isSignedIn && selectImage('camera')}
               disabled={!isSignedIn}
             >
-              <Ionicons 
-                name="camera-outline" 
-                size={24} 
-                color={isSignedIn ? Colors.secondary : Colors.disabled} 
+              <Ionicons
+                name="camera-outline"
+                size={24}
+                color={isSignedIn ? Colors.secondary : Colors.disabled}
               />
             </TouchableOpacity>
-            <TouchableOpacity 
+            <TouchableOpacity
               style={[styles.iconButton, !isSignedIn && styles.disabledButton]}
               disabled={!isSignedIn}
-              onPress={() => isSignedIn && Alert.alert('GIF', 'GIF functionality coming soon')}
+              onPress={() =>
+                isSignedIn &&
+                Alert.alert('GIF', 'GIF functionality coming soon')
+              }
             >
-              <MaterialIcons 
-                name="gif" 
-                size={24} 
-                color={isSignedIn ? Colors.secondary : Colors.disabled} 
+              <MaterialIcons
+                name="gif"
+                size={24}
+                color={isSignedIn ? Colors.secondary : Colors.disabled}
               />
             </TouchableOpacity>
-            <TouchableOpacity 
+            <TouchableOpacity
               style={[styles.iconButton, !isSignedIn && styles.disabledButton]}
               disabled={!isSignedIn}
-              onPress={() => isSignedIn && Alert.alert('Voice Note', 'Voice note functionality coming soon')}
+              onPress={() =>
+                isSignedIn &&
+                Alert.alert(
+                  'Voice Note',
+                  'Voice note functionality coming soon'
+                )
+              }
             >
-              <Ionicons 
-                name="mic-outline" 
-                size={24} 
-                color={isSignedIn ? Colors.secondary : Colors.disabled} 
+              <Ionicons
+                name="mic-outline"
+                size={24}
+                color={isSignedIn ? Colors.secondary : Colors.disabled}
               />
             </TouchableOpacity>
-            <TouchableOpacity 
+            <TouchableOpacity
               style={[styles.iconButton, !isSignedIn && styles.disabledButton]}
               disabled={!isSignedIn}
-              onPress={() => isSignedIn && Alert.alert('Hashtags', 'Hashtag functionality coming soon')}
+              onPress={() =>
+                isSignedIn &&
+                Alert.alert('Hashtags', 'Hashtag functionality coming soon')
+              }
             >
-              <FontAwesome6 
-                name="hashtag" 
-                size={24} 
-                color={isSignedIn ? Colors.secondary : Colors.disabled} 
+              <FontAwesome6
+                name="hashtag"
+                size={24}
+                color={isSignedIn ? Colors.secondary : Colors.disabled}
               />
             </TouchableOpacity>
-            <TouchableOpacity 
+            <TouchableOpacity
               style={[styles.iconButton, !isSignedIn && styles.disabledButton]}
               disabled={!isSignedIn}
-              onPress={() => isSignedIn && Alert.alert('Analytics', 'Analytics functionality coming soon')}
+              onPress={() =>
+                isSignedIn &&
+                Alert.alert('Analytics', 'Analytics functionality coming soon')
+              }
             >
               <Ionicons
                 name="stats-chart-outline"
@@ -392,32 +415,75 @@ const ThreadComposer: React.FC<ThreadComposerProps> = ({
         </TouchableOpacity>
       </View>
 
-      <InputAccessoryView nativeID={inputAccessoryViewID}>
-        <View style={[styles.keyboardAccessory]}>
+      {/* Post controls - Android always shows, iOS only shows when no InputAccessoryView */}
+      {(Platform.OS === 'android' || isPreview) && (
+        <View
+          style={[styles.keyboardAccessory, styles.androidKeyboardAccessory]}
+        >
           <Text style={styles.keyboardAccessoryText}>
             {isReply
               ? 'Everyone can reply and quote'
               : ' Profiles that you follow can reply and quote'}
           </Text>
-          <TouchableOpacity 
+          <TouchableOpacity
             style={[
-              styles.submitButton, 
+              styles.submitButton,
               !isSignedIn && styles.disabledSubmitButton,
-              isPosting && styles.loadingSubmitButton
-            ]} 
+              isPosting && styles.loadingSubmitButton,
+            ]}
             onPress={handleSubmit}
             disabled={!isSignedIn || isPosting}
           >
             {isPosting ? (
               <ActivityIndicator size="small" color={Colors.buttonText} />
             ) : (
-              <Text style={[styles.submitButtonText, !isSignedIn && styles.disabledSubmitButtonText]}>
+              <Text
+                style={[
+                  styles.submitButtonText,
+                  !isSignedIn && styles.disabledSubmitButtonText,
+                ]}
+              >
                 {isSignedIn ? 'Post' : 'Sign In to Post'}
               </Text>
             )}
           </TouchableOpacity>
         </View>
-      </InputAccessoryView>
+      )}
+
+      {/* iOS-only InputAccessoryView */}
+      {Platform.OS === 'ios' && !isPreview && (
+        <InputAccessoryView nativeID={inputAccessoryViewID}>
+          <View style={[styles.keyboardAccessory]}>
+            <Text style={styles.keyboardAccessoryText}>
+              {isReply
+                ? 'Everyone can reply and quote'
+                : ' Profiles that you follow can reply and quote'}
+            </Text>
+            <TouchableOpacity
+              style={[
+                styles.submitButton,
+                !isSignedIn && styles.disabledSubmitButton,
+                isPosting && styles.loadingSubmitButton,
+              ]}
+              onPress={handleSubmit}
+              disabled={!isSignedIn || isPosting}
+            >
+              {isPosting ? (
+                <ActivityIndicator size="small" color={Colors.buttonText} />
+              ) : (
+                <Text
+                  style={[
+                    styles.submitButtonText,
+                    !isSignedIn && styles.disabledSubmitButtonText,
+                  ]}
+                >
+                  {isSignedIn ? 'Post' : 'Sign In to Post'}
+                </Text>
+              )}
+            </TouchableOpacity>
+          </View>
+        </InputAccessoryView>
+      )}
     </TouchableOpacity>
   );
 };
@@ -490,6 +556,10 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.background,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: Colors.divider,
+  },
+  androidKeyboardAccessory: {
+    paddingLeft: 16,
+    marginTop: 8,
   },
   keyboardAccessoryText: {
     flex: 1,

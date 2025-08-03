@@ -1,6 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Stack, useRouter } from 'expo-router';
-import { TouchableOpacity, Text, Alert, ActionSheetIOS, Platform } from 'react-native';
+import {
+  TouchableOpacity,
+  Text,
+  Alert,
+  ActionSheetIOS,
+  Platform,
+} from 'react-native';
 
 const Layout = () => {
   const router = useRouter();
@@ -15,7 +21,7 @@ const Layout = () => {
           options,
           cancelButtonIndex,
         },
-        (buttonIndex) => {
+        buttonIndex => {
           switch (buttonIndex) {
             case 0:
               // Share functionality can be implemented later
@@ -33,16 +39,24 @@ const Layout = () => {
       );
     } else {
       // Android fallback
-      Alert.alert(
-        'Thread Options',
-        'Choose an action',
-        [
-          { text: 'Share Thread', onPress: () => Alert.alert('Share', 'Share functionality coming soon') },
-          { text: 'Save Draft', onPress: () => Alert.alert('Draft Saved', 'Your thread has been saved as draft') },
-          { text: 'Settings', onPress: () => Alert.alert('Settings', 'Settings functionality coming soon') },
-          { text: 'Cancel', style: 'cancel' },
-        ]
-      );
+      Alert.alert('Thread Options', 'Choose an action', [
+        {
+          text: 'Share Thread',
+          onPress: () =>
+            Alert.alert('Share', 'Share functionality coming soon'),
+        },
+        {
+          text: 'Save Draft',
+          onPress: () =>
+            Alert.alert('Draft Saved', 'Your thread has been saved as draft'),
+        },
+        {
+          text: 'Settings',
+          onPress: () =>
+            Alert.alert('Settings', 'Settings functionality coming soon'),
+        },
+        { text: 'Cancel', style: 'cancel' },
+      ]);
     }
   };
 

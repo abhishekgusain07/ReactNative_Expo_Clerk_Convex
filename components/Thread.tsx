@@ -41,9 +41,9 @@ const Thread = ({ thread }: ThreadProps) => {
         'You need to sign in to like threads.',
         [
           { text: 'Cancel', style: 'cancel' },
-          { 
-            text: 'Sign In', 
-            onPress: () => router.replace('/(public)')
+          {
+            text: 'Sign In',
+            onPress: () => router.replace('/(public)'),
           },
         ]
       );
@@ -95,10 +95,7 @@ const Thread = ({ thread }: ThreadProps) => {
           </ScrollView>
         )}
         <View style={styles.actions}>
-          <TouchableOpacity
-            style={styles.actionButton}
-            onPress={handleLike}
-          >
+          <TouchableOpacity style={styles.actionButton} onPress={handleLike}>
             <Ionicons name="heart-outline" size={24} color="black" />
             <Text style={styles.actionText}>{likeCount}</Text>
           </TouchableOpacity>
