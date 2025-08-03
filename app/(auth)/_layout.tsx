@@ -50,7 +50,13 @@ const Layout = () => {
     Alert.alert('Discard thread?', '', [
       {
         text: 'Discard',
-        onPress: () => router.dismiss(),
+        onPress: () => {
+          if (router.canDismiss()) {
+            router.dismiss();
+          } else {
+            router.back();
+          }
+        },
         style: 'destructive',
       },
       {

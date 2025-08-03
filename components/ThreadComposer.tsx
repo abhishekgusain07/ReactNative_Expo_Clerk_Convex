@@ -78,9 +78,62 @@ const ThreadComposer: React.FC<ThreadComposerProps> = ({
         content: threadContent,
         mediaFiles: mediaStorageIds,
       });
+      
+      // Clear form data
       setThreadContent('');
       setMediaFiles([]);
-      router.dismiss();
+      
+      // Show success feedback with navigation options
+      Alert.alert(
+        'Thread Posted Successfully! 🎉',
+        'Where would you like to go next?',
+        [
+          {
+            text: 'View Feed',
+            onPress: () => {
+              try {
+                if (router.canDismiss()) {
+                  router.dismiss();
+                  setTimeout(() => {
+                    router.replace('/(auth)/(tabs)/feed');
+                  }, 150);
+                } else {
+                  router.replace('/(auth)/(tabs)/feed');
+                }
+              } catch (error) {
+                console.error('Navigation error:', error);
+                router.replace('/(auth)/(tabs)/feed');
+              }
+            },
+          },
+          {
+            text: 'View Profile',
+            onPress: () => {
+              try {
+                if (router.canDismiss()) {
+                  router.dismiss();
+                  setTimeout(() => {
+                    router.replace('/(auth)/(tabs)/profile');
+                  }, 150);
+                } else {
+                  router.replace('/(auth)/(tabs)/profile');
+                }
+              } catch (error) {
+                console.error('Navigation error:', error);
+                router.replace('/(auth)/(tabs)/profile');
+              }
+            },
+          },
+          {
+            text: 'Create Another',
+            onPress: () => {
+              // Stay on create page - user can create another thread
+            },
+            style: 'cancel',
+          },
+        ],
+        { cancelable: false }
+      );
     } catch (error) {
       Alert.alert('Error', 'Failed to post thread. Please try again.');
       console.error('Error posting thread:', error);
@@ -90,15 +143,21 @@ const ThreadComposer: React.FC<ThreadComposerProps> = ({
   };
 
   const handleCancel = () => {
+    const dismissModal = () => {
+      setThreadContent('');
+      setMediaFiles([]);
+      if (router.canDismiss()) {
+        router.dismiss();
+      } else {
+        router.back();
+      }
+    };
+
     if (threadContent.trim() || mediaFiles.length > 0) {
       Alert.alert('Discard thread?', '', [
         {
           text: 'Discard',
-          onPress: () => {
-            setThreadContent('');
-            setMediaFiles([]);
-            router.dismiss();
-          },
+          onPress: dismissModal,
           style: 'destructive',
         },
         {
@@ -111,20 +170,26 @@ const ThreadComposer: React.FC<ThreadComposerProps> = ({
         },
       ]);
     } else {
-      router.dismiss();
+      dismissModal();
     }
   };
 
   const removeThread = () => {
+    const dismissModal = () => {
+      setThreadContent('');
+      setMediaFiles([]);
+      if (router.canDismiss()) {
+        router.dismiss();
+      } else {
+        router.back();
+      }
+    };
+
     if (threadContent.trim() || mediaFiles.length > 0) {
       Alert.alert('Discard thread?', '', [
         {
           text: 'Discard',
-          onPress: () => {
-            setThreadContent('');
-            setMediaFiles([]);
-            router.dismiss();
-          },
+          onPress: dismissModal,
           style: 'destructive',
         },
         {
@@ -137,7 +202,7 @@ const ThreadComposer: React.FC<ThreadComposerProps> = ({
         },
       ]);
     } else {
-      router.dismiss();
+      dismissModal();
     }
   };
 

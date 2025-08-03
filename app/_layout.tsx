@@ -10,7 +10,7 @@ import {
   DMSans_500Medium_Italic,
 } from '@expo-google-fonts/dm-sans';
 import { useEffect } from 'react';
-import { ConvexProvider, ConvexReactClient } from 'convex/react';
+import { ConvexReactClient } from 'convex/react';
 import { ConvexProviderWithClerk } from 'convex/react-clerk';
 
 const clerkPublishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY;
